@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E7470SDK.props — Visual Studio Property Sheet
+  Dell Latitude E7470 / Intel Core i5-6300U (Skylake-U)
+
+  HOW TO USE IN ANY VISUAL STUDIO PROJECT:
+  1. Open your project in Visual Studio
+  2. View → Property Manager (or open the .vcxproj)
+  3. Right-click your configuration → Add Existing Property Sheet
+  4. Browse to: C:\E7470SDK\props\E7470SDK.props
+  5. Done — all includes, libs, and AVX2 flags are now active
+
+  OR: In your .vcxproj, add inside <ImportGroup Label="PropertySheets">:
+    <Import Project="C:\E7470SDK\props\E7470SDK.props" />
+
+  WHAT THIS ADDS:
+  - Include path: C:\E7470SDK\include
+  - Library path: C:\E7470SDK\lib
+  - Auto-links:   e7470_cpu.lib (Release) or e7470_cpud.lib (Debug)
+  - Compiler:     /arch:AVX2  (enables AVX2 + FMA — required for SDK intrinsics)
+  - Define:       E7470_SDK_AVAILABLE=1
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!-- ============================================================
+       SDK Root — change this if you installed to a different path
+       ============================================================ -->
+  <PropertyGroup Label="E7470SDK_Root">
+    <E7470SDKRoot Condition="'$(E7470SDKRoot)'==''">C:\E7470SDK\</E7470SDKRoot>
+    <!-- Also accept the environment variable as an override -->
+    <E7470SDKRoot Condition="'$(E7470_SDK_ROOT)'!=''">$(E7470_SDK_ROOT)\</E7470SDKRoot>
+  </PropertyGroup>
+
+  <!-- ============================================================
+       Include Directories
+       ============================================================ -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- Add E7470SDK headers before other includes -->
+      <AdditionalIncludeDirectories>
+        $(E7470SDKRoot)include;%(AdditionalIncludeDirectories)
+      </AdditionalIncludeDirectories>
+
+      <!-- AVX2 + FMA: REQUIRED for e7470_simd.h intrinsics (Rules 4-9)
+           This matches /arch:AVX2 which enables _mm256_* and _mm256_fmadd_ps -->
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+
+      <!-- Signal to code that the E7470 SDK is available -->
+      <PreprocessorDefinitions>
+        E7470_SDK_AVAILABLE=1;%(PreprocessorDefinitions)
+      </PreprocessorDefinitions>
+
+      <!-- C17 / C++17 standard (required for e7470_sycl.hpp) -->
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+    </ClCompile>
+
+    <!-- ============================================================
+         Library Directories + Auto-Link
+         ============================================================ -->
+    <Link>
+      <AdditionalLibraryDirectories>
+        $(E7470SDKRoot)lib;%(AdditionalLibraryDirectories)
+      </AdditionalLibraryDirectories>
+
+      <!-- Auto-link: Release config gets e7470_cpu.lib,
+                      Debug config gets e7470_cpud.lib           -->
+      <AdditionalDependencies>
+        $(E7470SDKLib);%(AdditionalDependencies)
+      </AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <!-- ============================================================
+       Per-configuration library name selection
+       ============================================================ -->
+  <PropertyGroup Condition="'$(Configuration)'=='Release' or '$(Configuration)'=='RelWithDebInfo'">
+    <E7470SDKLib>e7470_cpu.lib</E7470SDKLib>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
+    <E7470SDKLib>e7470_cpud.lib</E7470SDKLib>
+  </PropertyGroup>
+
+  <!-- Fallback if configuration name doesn't match above -->
+  <PropertyGroup Condition="'$(E7470SDKLib)'==''">
+    <E7470SDKLib>e7470_cpu.lib</E7470SDKLib>
+  </PropertyGroup>
+
+</Project>
