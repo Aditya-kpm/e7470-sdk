@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure and Build (Release & Debug)
+        run: |
+          cmake -B build_ci
+          cmake --build build_ci --config Release
+          cmake --build build_ci --config Debug
+
+      - name: Compile and Run Smoke Test
+        run: |
+          cl /MD /O2 /arch:AVX2 /nologo /I include sdk_test.c build_ci\Release\e7470_cpu.lib /Fe:sdk_test.exe
+          .\sdk_test.exe

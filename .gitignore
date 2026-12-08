@@ -1,6 +1,8 @@
 *.exe
 *.obj
+*.lib
 *.pdb
 *.ilk
 .vs/
 *.log
+build*/

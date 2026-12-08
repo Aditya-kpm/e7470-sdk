@@ -65,7 +65,8 @@ target_include_directories(e7470_cpu PUBLIC
 # ---- Compiler flags: AVX2 + FMA + OpenMP (Rules 4-9, 19) --- #
 if(MSVC)
     target_compile_options(e7470_cpu PRIVATE
-        /O2             # maximum speed
+        $<$<NOT:$<CONFIG:Debug>>:/O2> # maximum speed for Release/RelWithDebInfo
+        $<$<CONFIG:Debug>:/Od>         # compatible with /RTC1 in Debug
         /arch:AVX2      # enable AVX2 + FMA (Rule 4: _mm256_fmadd_ps available)
         /openmp         # flat OpenMP (Rule 19)
         /W3             # reasonable warnings
