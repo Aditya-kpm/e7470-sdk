@@ -69,9 +69,11 @@ e7470_sgemm_cpu_zero(A, B, C, M, N, K, &arena);
 e7470_arena_destroy(&arena);
 ```
 
-## Build
+## Build & Releases
 
-### CPU-only
+Prebuilt libraries (`e7470_cpu.lib` / `e7470_cpud.lib`), headers, CMake config, and Visual Studio `.props` files are published on [**GitHub Releases**](https://github.com/Aditya-kpm/e7470-sdk/releases) rather than tracked in the Git tree.
+
+### CPU-only (CMake / Visual Studio)
 ```bat
 cmake -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build
@@ -97,6 +99,16 @@ cmake --build build
 | Burst TDP | 25W / 33s | Intel spec |
 | Sustained TDP | 15W (shared CPU+iGPU) | Intel spec |
 | Max threads | 4 logical (2C/4T) | HT enabled |
+
+## Verified Smoke Test Output
+
+```text
+[e7470 sdk] arena init ok  (256 MB slab)
+[e7470 sdk] alloc ok       (float buffer, 64B aligned)
+[e7470 sdk] reduce8 ok     dot = 262144.000000  (expected 262144)
+[e7470 sdk] constants ok   sustained=2600MHz, BW=24.0GB/s, L1tile=4096 floats
+[e7470 sdk] SDK v1.0.0 - ALL TESTS PASSED
+```
 
 ## License
 
