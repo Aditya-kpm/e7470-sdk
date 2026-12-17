@@ -546,10 +546,10 @@ private:
  * }
  *
  * ---- Example instantiations (all pass E7470WorkGroupValidator): ----
- *   my_kernel_launch<16, 16>(...)  → WG=256, SLM=1KB  ✓
- *   my_kernel_launch<32,  8>(...)  → WG=256, SLM=1KB  ✓
- *   my_kernel_launch<32, 16>(...)  → WG=512            ✗ compile error Rule 16
- *   my_kernel_launch< 8,  8>(...)  → WG=64, not mult32 ✗ compile error Rule 16
+ *   my_kernel_launch<16, 16>(...)  -> WG=256, SLM=1KB  (ok)
+ *   my_kernel_launch<32,  8>(...)  -> WG=256, SLM=1KB  (ok)
+ *   my_kernel_launch<32, 16>(...)  -> WG=512            (compile error: Rule 16)
+ *   my_kernel_launch< 8,  8>(...)  -> WG=64, not mult32 (compile error: Rule 16)
  * ================================================================ */
 
 /* ================================================================
